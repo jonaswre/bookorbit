@@ -494,6 +494,17 @@ export const routes: RouteRecordRaw[] = [
             meta: { maxWidth: 'max-w-3xl', title: () => t('titles.admin.oidc') },
           },
           {
+            path: 'admin/connect',
+            name: 'settings-admin-connect',
+            component: () => import('@/features/settings/ConnectSettings.vue'),
+            meta: {
+              maxWidth: 'max-w-3xl',
+              requiredPermission: Permission.ManageAppSettings,
+              permissionFallback: 'settings-account-profile',
+              title: () => t('connect.title'),
+            },
+          },
+          {
             path: 'admin/api-keys',
             name: 'settings-admin-api-keys',
             component: () => import('@/features/api-keys/ApiKeysAdminSettings.vue'),

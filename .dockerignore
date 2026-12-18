@@ -1,6 +1,8 @@
 **/node_modules
 **/.git
 **/dist
+connect/target
+server/bin/bookorbit-connect*
 **/*.log
 .env
 client/.env

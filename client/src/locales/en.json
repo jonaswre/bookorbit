@@ -6444,6 +6444,30 @@
       "stoppedHint": "Import the same file again to add the rest. Nothing is added twice."
     }
   },
+  "connect": {
+    "title": "BookOrbit Connect",
+    "description": "Give paired mobile apps private access to this server over Iroh.",
+    "enabled": "Private remote access",
+    "enabledHint": "Devices still need a BookOrbit account. Turning this off disconnects all devices and keeps their pairings.",
+    "relay": "Custom relay URL",
+    "relayHint": "Leave blank for the default Iroh relays. A custom relay needs an HTTPS origin. Pair devices again after changing relays.",
+    "save": "Save relay",
+    "devices": "Paired devices",
+    "empty": "No devices paired.",
+    "paired": "Paired {date}",
+    "generate": "Generate pairing code",
+    "replace": "Replace pairing code",
+    "qr": "One-time pairing QR code",
+    "scan": "Scan with a Connect-compatible app, then sign in to BookOrbit.",
+    "expires": "This code works once and expires at {time}.",
+    "cancel": "Cancel pairing",
+    "revoke": "Revoke",
+    "revokeTitle": "Revoke access for {device}?",
+    "revokeHint": "This ends active Connect streams. To reconnect, the device will need a new pairing code.",
+    "unavailable": "Could not reach BookOrbit Connect. Check that the server includes the Connect sidecar.",
+    "failed": "Could not update BookOrbit Connect. Check the relay URL and try again.",
+    "retry": "Retry"
+  },
   "apiKeys": {
     "errors": {
       "load": "API keys could not be loaded.",

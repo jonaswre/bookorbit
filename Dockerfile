@@ -1,5 +1,12 @@
 ARG NODE_IMAGE=node:26.15.0-alpine3.24@sha256:5ad993aa6dbdfde1ee44f2e9d3cfba127e9985815965d4269b7ade77b54a8392
 
+FROM rust:1.99-alpine@sha256:44819b27be4c97b0e4d7203bd2e02c4820f97700211b6a37fb4c246a2de59383 AS connect-builder
+WORKDIR /connect
+RUN apk add --no-cache musl-dev
+COPY connect/Cargo.toml connect/Cargo.lock ./
+COPY connect/src ./src
+RUN --mount=type=cache,target=/usr/local/cargo/registry cargo build --locked --release
+
 FROM ${NODE_IMAGE} AS base
 RUN npm install -g pnpm@12.29.0
 
@@ -75,6 +82,7 @@ ENV NODE_ENV=production
 ENV PORT=3000
 
 COPY --from=server-builder --chown=node:node /deploy ./
+COPY --from=connect-builder /connect/target/release/bookorbit-connect ./bin/bookorbit-connect
 COPY --from=client-builder --chown=node:node /app/client/dist ./public
 # The server reads its own translated text (achievements, monthly challenges) from the web's catalogs.
 COPY --from=client-builder --chown=node:node /app/client/src/locales ./locales
