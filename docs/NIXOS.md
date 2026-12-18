@@ -93,8 +93,6 @@ services.bookorbit = {
 
 The existing `environmentFile` option also accepts a systemd environment file, including `JWT_SECRET`, `SETUP_BOOTSTRAP_TOKEN` and other secrets. Use one source per key. Explicit environment values take precedence over generated defaults. Keep secret values outside the Nix store.
 
-To prepare the three first-run files separately for a secret manager, run `python3 setup.py` from the BookOrbit checkout. Press Enter to generate missing values or keep existing ones. The helper uses the ignored `local/bookorbit-secrets/` directory. Run `python3 setup.py --check` for read-only validation or `python3 setup.py --generate` for unattended generation. The NixOS service runs generation automatically.
-
 ## PostgreSQL
 
 By default NixOS provisions the local `bookorbit` database and role with socket authentication. For external PostgreSQL, replace `database.createLocally = true;` with the following block inside `services.bookorbit`. Setting `host` turns off local provisioning.

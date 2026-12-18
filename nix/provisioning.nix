@@ -167,6 +167,7 @@ let
     }
   );
 
+  provisioner = "${lib.getExe pkgs.nodejs_26} ${./provision.ts}";
   generatedDir = "/var/lib/bookorbit-secrets";
   defaults = {
     JWT_SECRET = "jwt-secret";
@@ -336,7 +337,7 @@ in
           StateDirectory = "bookorbit-secrets";
           StateDirectoryMode = "0700";
           UMask = "0077";
-          ExecStart = "${pkgs.python3}/bin/python3 ${../setup.py} --generate --directory ${generatedDir} --only ${lib.concatStringsSep " " names}";
+          ExecStart = "${provisioner} secrets ${lib.concatStringsSep " " names}";
         };
       };
       bookorbit = withCredentials "bookorbit-start" (serverFiles // generated) (lib.getExe cfg.package);
@@ -345,11 +346,10 @@ in
       );
       bookorbit-provision = mkIf (admin != null) (
         lib.mkMerge [
-          (withCredentials "bookorbit-provision" provisionFiles
-            "${pkgs.python3}/bin/python3 ${./provision.py} ${manifest}"
-          )
+          (withCredentials "bookorbit-provision" provisionFiles "${provisioner} setup ${manifest}")
           {
             description = "Initialize BookOrbit administrator and libraries";
+            path = [ pkgs.iproute2 ];
             wantedBy = [ "bookorbit.service" ];
             bindsTo = [ "bookorbit.service" ];
             after = [ "bookorbit.service" ];

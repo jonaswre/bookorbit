@@ -1,0 +1,17 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "noEmit": true,
+    "erasableSyntaxOnly": true,
+    "experimentalDecorators": true,
+    "strictPropertyInitialization": false,
+    "typeRoots": ["../server/node_modules/@types"],
+    "types": ["node"],
+    "paths": {
+      "@bookorbit/types": ["../packages/types"]
+    }
+  },
+  "include": ["provision.ts"]
+}

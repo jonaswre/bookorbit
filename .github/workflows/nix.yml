@@ -8,7 +8,6 @@ on:
       - "flake.nix"
       - "flake.lock"
       - "nix/**"
-      - "setup.py"
       - "server/file-env.sh"
       - "server/src/config/config.ts"
       - "server/src/config/env.validation.ts"
