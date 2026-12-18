@@ -859,11 +859,20 @@ jobs:
           ignore-unfixed: true
           exit-code: "1"
 
-  pr-image-publish:
-    name: PR Image Publish
-    runs-on: ubuntu-latest
+  pr-image-build:
+    name: PR Image Build (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
     needs: [ci-gate, pr-image-scan]
     timeout-minutes: 45
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+            cache: ci-yml-pr-image
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            cache: ci-yml-pr-image-arm64
     if: >
       always() &&
       github.event_name == 'pull_request' &&
@@ -874,6 +883,10 @@ jobs:
     permissions:
       contents: read
       packages: write
+    outputs:
+      publish_tag: ${{ steps.pr-meta.outputs.publish_tag }}
+      amd64: ${{ steps.digest.outputs.amd64 }}
+      arm64: ${{ steps.digest.outputs.arm64 }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -901,19 +914,59 @@ jobs:
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GHCR_TOKEN != '' && secrets.GHCR_TOKEN || github.token }}
 
-      - name: Build and push PR image
+      - name: Build and push PR image by digest
+        id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: ./Dockerfile
-          push: true
-          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.pr-meta.outputs.publish_tag }}
-          platforms: linux/amd64,linux/arm64
+          outputs: type=image,name=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }},push-by-digest=true,name-canonical=true,push=true
+          platforms: linux/${{ matrix.arch }}
           labels: |
             org.opencontainers.image.version=${{ steps.pr-meta.outputs.publish_tag }}
             org.opencontainers.image.created=${{ steps.pr-meta.outputs.created }}
-          cache-from: type=gha,scope=ci-yml-pr-image
-          cache-to: type=gha,mode=max,scope=ci-yml-pr-image
+          cache-from: type=gha,scope=${{ matrix.cache }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.cache }}
+
+      - name: Export architecture-specific digest
+        id: digest
+        env:
+          ARCH: ${{ matrix.arch }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: echo "${ARCH}=${DIGEST}" >> "$GITHUB_OUTPUT"
+
+  pr-image-publish:
+    name: PR Image Publish
+    needs: [pr-image-build]
+    if: ${{ !cancelled() && needs.pr-image-build.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GHCR_TOKEN != '' && secrets.GHCR_TOKEN || github.token }}
+
+      - name: Publish multi-architecture PR manifest
+        env:
+          IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          TAG: ${{ needs.pr-image-build.outputs.publish_tag }}
+          AMD64_DIGEST: ${{ needs.pr-image-build.outputs.amd64 }}
+          ARM64_DIGEST: ${{ needs.pr-image-build.outputs.arm64 }}
+        run: |
+          docker buildx imagetools create \
+            --tag "${IMAGE}:${TAG}" \
+            "${IMAGE}@${AMD64_DIGEST}" \
+            "${IMAGE}@${ARM64_DIGEST}"
+          docker buildx imagetools inspect "${IMAGE}:${TAG}"
 
   ci-performance:
     name: CI Performance
