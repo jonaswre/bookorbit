@@ -90,6 +90,8 @@ Open `http://your-server-ip:3000` and complete setup using your `SETUP_BOOTSTRAP
 
 For the full installation guide including reverse proxy setup, host file permissions, secrets from mounted files, external databases, OIDC hardening, and environment variable reference, see **[bookorbit.app/installation](https://bookorbit.app/installation)**.
 
+On NixOS, [declare the administrator, libraries and PostgreSQL connection](docs/NIXOS.md) with `services.bookorbit` for unattended setup.
+
 <a id="unsupported-storage-configurations"></a>
 
 ### Storage requirements

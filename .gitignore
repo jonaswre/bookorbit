@@ -28,6 +28,7 @@ docker/postgres/data/
 local/
 
 # Build artifacts
+/result
 coverage/
 *.tsbuildinfo
 server/src/metadata.ts

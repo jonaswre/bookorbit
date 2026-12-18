@@ -1,0 +1,52 @@
+name: NixOS
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/nix.yml"
+      - "flake.nix"
+      - "flake.lock"
+      - "nix/**"
+      - "setup.py"
+      - "server/file-env.sh"
+      - "server/src/config/config.ts"
+      - "server/src/config/env.validation.ts"
+      - "server/src/modules/auth/dto/setup.dto.ts"
+      - "server/src/modules/library/dto/create-library.dto.ts"
+      - "**/package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".npmrc"
+      - "patches/**"
+      - "server/requirements/kobo-cloudscraper.txt"
+      - "server/src/scripts/migrate.ts"
+      - "server/src/scripts/postgres-extensions.ts"
+      - "Dockerfile"
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nix-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  nixos:
+    strategy:
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - name: Build and check the installed package
+        run: nix build --no-link --no-update-lock-file --print-build-logs
+      - name: Test the NixOS service in a VM
+        if: runner.arch == 'X64'
+        run: nix flake check --no-update-lock-file --print-build-logs
