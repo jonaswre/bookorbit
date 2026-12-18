@@ -101,7 +101,11 @@ jobs:
           echo "is_translation=$is_translation" >> "$GITHUB_OUTPUT"
 
       - name: Validate referenced issues exist
-        if: github.event.pull_request.user.login != 'dependabot[bot]' && steps.crowdin.outputs.is_crowdin != 'true' && steps.plugin_l10n.outputs.is_translation != 'true'
+        if: >
+          (!github.event.repository.fork || github.event.repository.has_issues) &&
+          github.event.pull_request.user.login != 'dependabot[bot]' &&
+          steps.crowdin.outputs.is_crowdin != 'true' &&
+          steps.plugin_l10n.outputs.is_translation != 'true'
         shell: bash
         env:
           GH_REPO: ${{ github.repository }}

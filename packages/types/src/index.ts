@@ -1,5 +1,6 @@
 export * from "./audit";
 export * from "./network-profile";
+export * from "./connect";
 export * from "./account-activity";
 export * from "./auth";
 export * from "./api-keys";

@@ -541,6 +541,15 @@ export const SETTINGS_NAV: readonly SettingsNavGroup[] = [
         ],
       },
       {
+        id: 'connect',
+        routeName: 'settings-admin-connect',
+        labelKey: 'connect.title',
+        descriptionKey: 'connect.description',
+        icon: Smartphone,
+        keywords: 'iroh private remote access mobile pair device relay',
+        isVisible: (context) => !context.isDemoRestricted && anyPermission(Permission.ManageAppSettings)(context),
+      },
+      {
         id: 'setup',
         routeName: 'settings-admin-setup',
         labelKey: 'setupOverview.title',

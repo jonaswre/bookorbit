@@ -6,6 +6,8 @@ dist/
 client/.env
 server/.env
 server/.venv/
+server/bin/bookorbit-connect
+server/bin/bookorbit-connect.exe
 *.local
 data
 
